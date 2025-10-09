@@ -156,60 +156,103 @@ function ChatApp({ nhost }) {
   };
 
   return (
-    <div className="flex h-screen">
-      <div className="w-1/4 bg-gray-100 p-4 border-r">
-        <h2 className="text-lg font-bold mb-4">Chats</h2>
-        <button
-          onClick={handleCreateChat}
-          disabled={createChatMutation.isPending}
-          className="w-full p-2 mb-4 bg-blue-500 text-white rounded disabled:opacity-50"
-        >
-          New Chat
-        </button>
-        {memoizedChats}
-      </div>
-      <div className="flex-1 p-4 flex flex-col">
-        {selectedChatId ? (
-          <>
-            <h2 className="text-lg font-bold mb-4">Messages</h2>
-            <div className="flex-1 overflow-y-auto border p-4 mb-4 rounded bg-gray-50">
-              {messages?.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`mb-2 p-3 rounded-lg max-w-md ${
-                    msg.is_bot
-                      ? 'bg-gray-200 text-left'
-                      : 'bg-blue-500 text-white ml-auto text-right'
-                  }`}
-                >
-                  {msg.content}
-                </div>
-              ))}
+  <div className="flex h-screen bg-gray-50">
+  {/* Sidebar */}
+  <aside className="w-72 bg-white border-r shadow-sm p-6 flex flex-col">
+    <h2 className="text-xl font-semibold text-gray-800 mb-6">Chats</h2>
+    <button
+      onClick={handleCreateChat}
+      disabled={createChatMutation.isPending}
+      className="w-full py-2 mb-4 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-medium rounded-lg transition-transform transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed shadow"
+    >
+      + New Chat
+    </button>
+    <nav className="flex-1 space-y-2 overflow-y-auto">
+      {memoizedChats}
+    </nav>
+  </aside>
+
+  {/* Main Content */}
+  <main className="flex-1 flex flex-col p-8">
+    {selectedChatId ? (
+      <>
+        <header className="flex items-center justify-between mb-6">
+          <h2 className="text-xl font-semibold text-gray-800">Messages</h2>
+          {sendMessageMutation.isPending && (
+            <div className="flex items-center space-x-2 text-gray-500">
+              <svg className="animate-spin h-5 w-5 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+              </svg>
+              <span>Sending...</span>
             </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const content = e.target.elements.message.value;
-                handleSendMessage(content);
-                e.target.reset();
-              }}
-              className="flex"
+          )}
+        </header>
+
+        <div className="flex-1 overflow-y-auto bg-white rounded-lg shadow-inner p-6 flex flex-col space-y-4">
+          {messages?.map(msg => (
+            <div
+              key={msg.id}
+              className={`max-w-[70%] px-4 py-3 rounded-2xl break-words relative ${
+                msg.is_bot
+                  ? 'bg-gray-100 text-gray-800 self-start'
+                  : 'bg-blue-600 text-white self-end'
+              }`}
             >
-              <input
-                name="message"
-                placeholder="Type a message"
-                className="flex-1 p-2 border rounded-l"
+              {/* Arrow pointer */}
+              <span
+                className={`absolute top-2 ${
+                  msg.is_bot ? '-left-2' : '-right-2'
+                } w-0 h-0 border-t-8 border-b-8 border-transparent ${
+                  msg.is_bot ? 'border-r-8 border-gray-100' : 'border-l-8 border-blue-600'
+                }`}
               />
-              <button type="submit" disabled={sendMessageMutation.isPending} className="p-2 bg-blue-500 text-white rounded-r disabled:opacity-50">
-                Send
-              </button>
-            </form>
-          </>
-        ) : (
-          <p className="text-center mt-10">Select a chat to view messages</p>
-        )}
+              {msg.content}
+            </div>
+          ))}
+
+          {createChatMutation.isPending && (
+            <div className="flex space-x-4 animate-pulse self-start">
+              <div className="h-6 w-6 bg-gray-300 rounded-full" />
+              <div className="flex-1 h-6 bg-gray-300 rounded-lg" />
+            </div>
+          )}
+        </div>
+
+        <form
+          onSubmit={e => {
+            e.preventDefault();
+            const content = e.target.elements.message.value;
+            handleSendMessage(content);
+            e.target.reset();
+          }}
+          className="mt-6 flex items-center"
+        >
+          <input
+            type="text"
+            name="message"
+            placeholder="Type your message..."
+            className="flex-1 px-4 py-3 border border-gray-200 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200"
+          />
+          <button
+            type="submit"
+            disabled={sendMessageMutation.isPending}
+            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-r-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Send
+          </button>
+        </form>
+      </>
+    ) : (
+      <div className="flex-1 flex items-center justify-center">
+        <p className="text-gray-500 italic">Select a chat to view messages</p>
       </div>
-    </div>
+    )}
+  </main>
+</div>
+
+
+
   );
 }
 
